@@ -111,7 +111,7 @@ function TrustLayer({
 
   return (
     <div className="david-trust-layer">
-      <div className="david-confidence-row">
+      <div className="david-confidence-row" title="Illustrative confidence, not a calibrated probability">
         <span className="david-confidence-label">
           {CONFIDENCE_LABEL[level]}
         </span>
@@ -137,6 +137,7 @@ function TrustLayer({
       <button
         type="button"
         className="david-reasoning-button"
+        aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
         <span
@@ -227,12 +228,15 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
     {
       id: createId(),
       role: "ai",
-      text: "Hi, I’m David. Choose a question below and I’ll show you how confident I am, why, and when you should verify the answer.",
+      text: "Hi, I’m David. What would you like to explore today?",
     },
   ]);
 
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  const pending = useRef<number | null>(null);
+  useEffect(() => () => { if (pending.current !== null) window.clearTimeout(pending.current); }, []);
+  function resetChat() { if (pending.current !== null) window.clearTimeout(pending.current); pending.current = null; setTyping(false); setMessages([{id:createId(),role:"ai",text:"What would you like to explore today?"}]); setInput(""); setActiveScenario(null); }
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
 
   useEffect(() => {
@@ -285,7 +289,8 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
   function addAIResponse(scenario: Scenario) {
     setTyping(true);
 
-    window.setTimeout(() => {
+    pending.current = window.setTimeout(() => {
+      pending.current = null;
       setTyping(false);
 
       setMessages((previous) => [
@@ -306,6 +311,7 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
   }
 
   function handleScenario(key: string) {
+    if (typing || pending.current !== null) return;
     const scenario = SCENARIOS[key];
 
     registerInteraction();
@@ -326,7 +332,7 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
   function handleSend() {
     const value = input.trim();
 
-    if (!value) return;
+    if (!value || typing || pending.current !== null) return;
 
     registerInteraction();
     setInput("");
@@ -341,9 +347,12 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
       },
     ]);
 
+    const match = Object.values(SCENARIOS).find(s => s.question.toLowerCase().replace(/[?!.]/g,"") === value.toLowerCase().replace(/[?!.]/g,""));
+    if (match) { addAIResponse(match); return; }
     setTyping(true);
 
-    window.setTimeout(() => {
+    pending.current = window.setTimeout(() => {
+      pending.current = null;
       setTyping(false);
 
       setMessages((previous) => [
@@ -909,19 +918,18 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
                   </div>
 
                   <div className="mt-px text-[11px] text-[var(--prototype-muted)]">
-                    confidence and reasoning enabled
+                    Trust insights · scripted responses
                   </div>
                 </div>
 
                 <div
-                  aria-hidden="true"
-                  className="size-[7px] rounded-full bg-green-600 shadow-[0_0_9px_rgba(22,163,74,0.45)]"
-                />
+                  className="david-header-actions"><button type="button" onClick={resetChat} className="david-new-chat">+ New chat</button></div>
               </div>
 
               {/* Conversation */}
               <div
                 ref={chatContainerRef}
+                role="log" aria-live="polite"
                 className="david-chat-scroll flex h-[300px] shrink-0 flex-col gap-[15px] overflow-y-auto px-[18px] py-5"
               >
                 {messages.map((message) => (
@@ -977,6 +985,8 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
                       className={`david-scenario rounded-lg px-[11px] py-[5px] text-[11px] ${
                         guided ? "is-guided" : ""
                       }`}
+                      disabled={typing}
+                      aria-pressed={active}
                       onClick={() => handleScenario(key)}
                       style={{
                         cursor: "pointer",
@@ -1022,10 +1032,12 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
 
                 <button
                   type="button"
+                  aria-label="Send message"
                   className="david-send rounded-lg bg-primary px-[15px] py-2.5 text-xs font-medium text-primary-foreground transition-opacity duration-200"
+                  disabled={typing || !input.trim()}
                   onClick={handleSend}
                 >
-                  Send →
+                  ↑
                 </button>
               </div>
             </div>
