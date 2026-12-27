@@ -279,3 +279,31 @@ body {font-family:"DM Sans","Segoe UI",sans-serif;font-optical-sizing:auto;-webk
 @keyframes davidFill {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:600px){.david-app .david-compact .david-chat-scroll{padding:20px 16px;gap:18px}.david-app .david-scenarios{padding:6px 16px;gap:6px}.david-app .david-scenario{min-height:40px}.david-app .david-chat-scroll > div > div:first-child{font-size:14px}.david-app .david-chat-scroll > div > div{max-width:100%}.david-disclaimer{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.david-app *, .david-app *::before,.david-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.david-workspace{display:flex;flex:1;min-height:0;min-width:0;position:relative}
+.david-workspace>.david-compact{min-width:0}
+.david-sidebar{width:260px;flex:none;display:flex;flex-direction:column;background:#f7f6f9;border-right:1px solid #eae7ef;padding:14px 12px;color:#39343f;animation:davidSideIn .2s ease-out}
+.david-sidebar button,.david-open-sidebar{border:0;background:transparent;color:inherit;cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:9px;padding:10px;text-align:left;transition:background .16s}
+.david-sidebar button:hover,.david-open-sidebar:hover{background:#eae5f0}
+.david-side-brand{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 16px}
+.david-side-brand strong{font-size:23px;letter-spacing:-1.3px;color:#554076}
+.david-side-new{font-weight:600;width:100%;font-size:14px}
+.david-search{display:flex;align-items:center;gap:9px;padding:10px;margin:6px 0 15px;border:1px solid #e3dfe9;border-radius:9px;color:#77717f}
+.david-search input{width:100%;min-width:0;border:0;background:transparent;font-size:13px;outline:none}
+.david-side-scroll{flex:1;min-height:0;overflow:auto}
+.david-sidebar h3{font-size:12px;color:#77717f;font-weight:600;margin:20px 10px 7px}
+.david-project{width:100%;font-size:13px;font-weight:550}
+.david-project svg:last-child{margin-left:auto}
+.david-project-chat{margin-left:20px;width:calc(100% - 20px);font-size:12px;line-height:1.4}
+.david-history-row{display:flex;align-items:center;border-radius:8px}
+.david-history-row>button:first-child{flex:1;min-width:0;font-size:13px}
+.david-history-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.david-history-row svg{flex:none}
+.david-history-row>button:last-child{padding:7px;opacity:0}
+.david-history-row:hover>button:last-child,.david-history-row:focus-within>button:last-child{opacity:1}
+.david-sidebar .selected{background:#e9e2f2;color:#513777}
+.david-side-footer{font-size:11px;color:#77717f;border-top:1px solid #e5e1eb;padding:14px 8px 4px}
+.david-sidebar-scrim{display:none}
+@keyframes davidSideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:760px){.david-sidebar{position:absolute;inset:0 auto 0 0;z-index:20;width:min(290px,85vw);box-shadow:8px 0 32px #211b3020}.david-sidebar-scrim{display:block;position:absolute;inset:0;z-index:19;background:#211b3040;border:0}.david-history-row>button:last-child{opacity:1}}
+@media(prefers-reduced-motion:reduce){.david-sidebar{animation:none}}
