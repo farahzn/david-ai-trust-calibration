@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, PanelLeft, Plus, Folder, MessageSquare, Search, Trash2 } from "lucide-react";
 
 type ConfidenceLevel = "high" | "medium" | "low";
 
@@ -95,6 +95,12 @@ function createId() {
   return Math.random().toString(36).slice(2);
 }
 
+type Chat = { id:string; title:string; messages:Message[]; project?:string; sample?:boolean };
+const projects = ["Evidence & research","Everyday decisions"];
+function initialChats():Chat[] {
+ try { const saved=localStorage.getItem("david-chats-v2"); if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return parsed;} } catch {}
+ return Object.entries(SCENARIOS).map(([key,s])=>({id:key,title:s.question,project:key==="climate"||key==="history"?projects[0]:projects[1],sample:true,messages:[{id:createId(),role:"user",text:s.question},{id:createId(),role:"ai",text:s.answer,trust:{confidence:s.confidence,level:s.level,reasoning:s.reasoning,verify:s.verify}}]}));
+}
 function TrustLayer({
   confidence,
   level,
@@ -232,6 +238,15 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
     },
   ]);
 
+  const [chats,setChats]=useState<Chat[]>(initialChats);
+  const [chatId,setChatId]=useState(()=>createId());
+  const [project,setProject]=useState<string|undefined>();
+  const [sidebar,setSidebar]=useState(()=>window.innerWidth>760);
+  const [filter,setFilter]=useState("");
+  useEffect(()=>{try{localStorage.setItem("david-chats-v2",JSON.stringify(chats));}catch{}},[chats]);
+  useEffect(()=>{if(!messages.some(m=>m.role==="user"))return;setChats(prev=>{const old=prev.find(c=>c.id===chatId);const next:Chat={id:chatId,title:messages.find(m=>m.role==="user")!.text,messages,project,sample:old?.sample};return old?prev.map(c=>c.id===chatId?next:c):[next,...prev];});},[messages,chatId,project]);
+  function openChat(c:Chat){if(pending.current!==null)window.clearTimeout(pending.current);pending.current=null;setTyping(false);setChatId(c.id);setProject(c.project);setMessages(c.messages);setInput("");setActiveScenario(null);if(window.innerWidth<=760)setSidebar(false);}
+  function newChat(p?:string){resetChat();setChatId(createId());setProject(p);if(window.innerWidth<=760)setSidebar(false);}
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const pending = useRef<number | null>(null);
@@ -804,6 +819,19 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
         @media (max-width: 900px) { .david-compact .david-layout { grid-template-columns: 1fr !important; gap: 24px !important; } .david-compact .david-layout > div:first-child { order: 2; } }
       `}</style>
 
+      <div className="david-workspace">
+      {sidebar && <button className="david-sidebar-scrim" aria-label="Close sidebar" onClick={()=>setSidebar(false)}/>}
+      {sidebar && <aside className="david-sidebar" aria-label="Conversation navigation">
+        <div className="david-side-brand"><strong>david.</strong><button aria-label="Close sidebar" onClick={()=>setSidebar(false)}><PanelLeft size={19}/></button></div>
+        <button className="david-side-new" onClick={()=>newChat()}><Plus size={18}/> New chat</button>
+        <label className="david-search"><Search size={16}/><input aria-label="Search conversations" placeholder="Search chats" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
+        <div className="david-side-scroll">
+        <h3>Projects</h3>
+        {projects.map(p=><div key={p}><button className={"david-project "+(project===p?"selected":"")} onClick={()=>newChat(p)}><Folder size={17}/>{p}<Plus size={14}/></button>{chats.filter(c=>c.project===p&&c.title.toLowerCase().includes(filter.toLowerCase())).map(c=><button key={c.id} className={"david-project-chat "+(chatId===c.id?"selected":"")} onClick={()=>openChat(c)}>{c.title}</button>)}</div>)}
+        <h3>Recent chats</h3>
+        {chats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).map(c=><div className={"david-history-row "+(chatId===c.id?"selected":"")} key={c.id}><button onClick={()=>openChat(c)} title={c.title}><MessageSquare size={15}/><span>{c.title}</span></button><button aria-label={"Delete "+c.title} onClick={()=>{if(chatId===c.id)newChat();setChats(prev=>prev.filter(x=>x.id!==c.id));}}><Trash2 size={14}/></button></div>)}
+        </div><div className="david-side-footer">Example chats · Local history</div>
+      </aside>}
       <section
         ref={sectionRef}
         id={compact ? undefined : "david"}
@@ -908,6 +936,7 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
             >
               {/* Prototype top bar */}
               <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--david-ui-border)] px-[18px] py-3.5">
+                {!sidebar && <button className="david-open-sidebar" aria-label="Open sidebar" onClick={()=>setSidebar(true)}><PanelLeft size={20}/></button>}
                 <div className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[oklch(0.94_0.02_300)] font-serif text-[15px] italic text-[oklch(0.3_0.06_300)]">
                   D
                 </div>
@@ -918,12 +947,12 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
                   </div>
 
                   <div className="mt-px text-[11px] text-[var(--prototype-muted)]">
-                    Trust insights · scripted responses
+                    {project || "Trust insights · scripted responses"}
                   </div>
                 </div>
 
                 <div
-                  className="david-header-actions"><button type="button" onClick={resetChat} className="david-new-chat">+ New chat</button></div>
+                  className="david-header-actions"><button type="button" onClick={()=>newChat(project)} className="david-new-chat">+ New chat</button></div>
               </div>
 
               {/* Conversation */}
@@ -1048,6 +1077,7 @@ export function DavidSection({ compact = false }: { compact?: boolean } = {}) {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }
