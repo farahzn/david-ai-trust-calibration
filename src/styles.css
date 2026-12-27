@@ -243,3 +243,39 @@ body {font-family:"DM Sans","Segoe UI",sans-serif;font-optical-sizing:auto;-webk
  .demo-frame .david-compact .david-layout>div:last-child::before {animation:none;opacity:.5;transform:none;}
  .demo-frame .david-compact .david-scenario.is-guided {animation:none;}
 }
+
+/* Standalone conversation workspace */
+.david-app {height:100dvh;display:flex;flex-direction:column;background:#fff;color:#25232b;--primary:#7553b5;--primary-foreground:#fff;--prototype-background:#fff;--prototype-foreground:#25232b;--prototype-muted:#625e6b;--foreground:#25232b;--muted-foreground:#625e6b;overflow:hidden}
+.david-app .david-compact {flex:1;min-height:0;display:flex;flex-direction:column}
+.david-app .david-compact .david-layout {display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;width:100%;height:100%;min-height:0;max-width:none!important}
+.david-app .david-layout > div:first-child {display:none}
+.david-app .david-layout > div:last-child {flex:1;min-height:0;display:flex;flex-direction:column}
+.david-app .david-window {flex:1;min-height:0;border:0!important;border-radius:0!important;background:white;box-shadow:none!important}
+.david-app .david-window > div:first-child {padding:14px clamp(16px,4vw,48px);background:#fff}
+.david-app .david-window > div:first-child .flex-1 > div:first-child {font-size:17px;font-weight:650}
+.david-app .david-compact .david-chat-scroll {flex:1;min-height:0;height:auto;gap:24px;padding:32px max(20px,calc((100% - 760px)/2));scroll-behavior:smooth}
+.david-app .david-chat-scroll > div {width:100%}
+.david-app .david-chat-scroll > div > div:first-child {font-size:15px;line-height:1.75;max-width:90%}
+.david-app .david-chat-scroll > div.items-start > div:first-child {background:transparent;padding:0;max-width:100%}
+.david-app .david-chat-scroll > div.items-end > div:first-child {background:#f0edf5;color:#292333;border-radius:18px;padding:10px 16px}
+.david-app .david-trust-layer {background:#faf9fc;border-color:#e8e3ef;padding:14px 16px;border-radius:12px}
+.david-app .david-confidence-label,.david-app .david-confidence-number,.david-app .david-reasoning-button {font-size:12px}
+.david-app .david-confidence-track {height:5px}
+.david-app .david-confidence-fill {transform-origin:left;animation:davidFill .75s cubic-bezier(.2,.8,.2,1) both}
+.david-app .david-reasoning-panel {font-size:13px}
+.david-app .david-reasoning-button:hover {text-decoration:underline}
+.david-app .david-scenarios,.david-app .david-composer {width:min(800px,100%);margin:0 auto;border:0!important;background:white!important;padding:8px 20px}
+.david-app .david-scenario {font-size:12px;min-height:36px;border-radius:18px}
+.david-app .david-composer {border:1px solid #ddd7e5!important;border-radius:24px;padding:10px 12px;width:min(760px,calc(100% - 32px));box-shadow:0 4px 20px #211b3010;margin-bottom:8px}
+.david-app .david-composer:focus-within {border-color:#7553b5!important;box-shadow:0 0 0 3px #7553b514}
+.david-app .david-composer input {border:0!important;font-size:15px;outline:none}
+.david-app .david-send {border:0;border-radius:50%;width:40px;height:40px;padding:0;font-size:23px;transition:transform .15s,background .2s}
+.david-app button:disabled {opacity:.45;cursor:not-allowed}
+.david-app button:not(:disabled):active {transform:scale(.96)}
+.david-app button:focus-visible {outline:2px solid #7553b5;outline-offset:3px}
+.david-new-chat {background:white;border:1px solid #e4dfea;border-radius:9px;padding:9px 13px;color:#514362;font-size:13px;transition:background .2s}
+.david-new-chat:hover {background:#f3eef9}
+.david-disclaimer {flex:none;text-align:center;padding:4px 16px 10px;font-size:11px;color:#625e6b;line-height:1.4}
+@keyframes davidFill {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:600px){.david-app .david-compact .david-chat-scroll{padding:20px 16px;gap:18px}.david-app .david-scenarios{padding:6px 16px;gap:6px}.david-app .david-scenario{min-height:40px}.david-app .david-chat-scroll > div > div:first-child{font-size:14px}.david-app .david-chat-scroll > div > div{max-width:100%}.david-disclaimer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.david-app *, .david-app *::before,.david-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
